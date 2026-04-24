@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>⚠️ VIRUS DETEKSI ⚠️</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            min-height: 100vh;
+            background: black;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Courier New', monospace;
+            overflow: hidden;
+            position: relative;
+            animation: bgFlash 0.05s infinite alternate;
+        }
+
+        @keyframes bgFlash {
+            0% { background-color: black; }
+            100% { background-color: #330000; }
+        }
+
+        .screen-glitch {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            mix-blend-mode: difference;
+            animation: glitch 0.3s infinite;
+        }
+
+        @keyframes glitch {
+            0% { box-shadow: inset 0 0 20px red, 0 0 10px red; opacity: 0.3; }
+            50% { box-shadow: inset 0 0 40px red, 0 0 20px red; opacity: 0.7; }
+            100% { box-shadow: inset 0 0 20px red, 0 0 10px red; opacity: 0.3; }
+        }
+
+        .virus-container {
+            text-align: center;
+            z-index: 10;
+            background: rgba(0,0,0,0.8);
+            padding: 30px;
+            border-radius: 20px;
+            border: 3px solid red;
+            box-shadow: 0 0 30px red;
+            animation: borderPulse 0.2s infinite;
+            max-width: 90%;
+        }
+
+        @keyframes borderPulse {
+            0% { border-color: red; box-shadow: 0 0 10px red; }
+            100% { border-color: darkred; box-shadow: 0 0 40px crimson; }
+        }
+
+        h1 {
+            color: red;
+            font-size: 2.5rem;
+            text-shadow: 0 0 8px red;
+            letter-spacing: 5px;
+            animation: shake 0.1s infinite;
+        }
+
+        @keyframes shake {
+            0% { transform: translate(1px,1px); }
+            25% { transform: translate(-1px,-1px); }
+            50% { transform: translate(1px,0px); }
+            75% { transform: translate(-1px,1px); }
+            100% { transform: translate(0px,0px); }
+        }
+
+        .warning {
+            color: #ff5555;
+            font-size: 1.3rem;
+            margin: 20px 0;
+            font-weight: bold;
+            animation: blink 0.2s step-end infinite;
+        }
+
+        @keyframes blink {
+            0%,100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .pin-area {
+            margin: 20px 0;
+        }
+
+        .pin-input {
+            background: black;
+            border: 2px solid red;
+            color: lime;
+            font-size: 2rem;
+            text-align: center;
+            padding: 10px;
+            width: 200px;
+            font-family: monospace;
+            letter-spacing: 5px;
+        }
+
+        button {
+            background: red;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            margin: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: 0.1s;
+            font-family: monospace;
+        }
+
+        button:active {
+            transform: scale(0.95);
+            background: darkred;
+        }
+
+        .tombol-c {
+            background: #444;
+            color: white;
+        }
+
+        .pesan-ancaman {
+            color: white;
+            background: rgba(0,0,0,0.7);
+            padding: 10px;
+            margin-top: 20px;
+            font-size: 1.2rem;
+            border-left: 5px solid red;
+        }
+
+        #sambutan {
+            color: lime;
+            font-size: 1.5rem;
+            margin-top: 20px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="screen-glitch"></div>
+    <div class="virus-container" id="virusUI">
+        <h1>⚠️ VIRUS DETEKSI ⚠️</h1>
+        <div class="warning">‼️ HP ANDA TELAH DIKUNCI PERMANEN ‼️</div>
+        <div class="pesan-ancaman" id="pesanUtama">
+            wkwkwkw hp jelek lu gua kunci permanen
+        </div>
+        <div class="pin-area">
+            <input type="password" id="pinInput" class="pin-input" maxlength="4" pattern="\d*" inputmode="numeric" placeholder="PIN">
+            <br>
+            <button id="btnBuka">🔓 BUKA</button>
+            <button id="btnC" class="tombol-c">🗑️ C (Hapus PIN)</button>
+        </div>
+        <div id="sambutan"></div>
+        <div class="pesan-ancaman" style="font-size:0.8rem; margin-top:15px;">
+            [PERINGATAN] Jangan coba keluar! Data akan hilang selamanya.
+        </div>
+    </div>
+
+    <script>
+        // === KONFIGURASI ===
+        const PIN_BENAR = "1111";
+        let suara = null;
+        let suaraFallback = null;
+        let isUnlocked = false;
+        let keluarCounter = 0;
+        let intervalSuaraKeras = null;
+
+        // Fungsi memutar suara utama (dari file tiktokio)
+        function playMainSound() {
+            if (suara) {
+                suara.pause();
+                suara.currentTime = 0;
+            }
+            suara = new Audio();
+            // GANTI URL INI DENGAN FILE MP3 ANDA YANG ASLI
+            suara.src = "tiktokio.com1776949155_GS0SC3gKYXCyn8nTE6UC.mp3"; 
+            suara.loop = true;
+            suara.volume = 0.9;
+            suara.play().catch(e => {
+                console.warn("Gagal memutar file utama, menggunakan suara fallback");
+                playFallbackSound();
+            });
+        }
+
+        // Suara fallback: teriakan keras menggunakan Web Audio
+        let audioCtx = null;
+        let oscillator = null;
+        let gainNode = null;
+        let fallbackPlaying = false;
+
+        function playFallbackSound() {
+            if (fallbackPlaying) return;
+            try {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                gainNode = audioCtx.createGain();
+                gainNode.gain.value = 0.8;
+                gainNode.connect(audioCtx.destination);
+                
+                // Suara bising + nada tinggi seperti teriakan
+                const noise = () => {
+                    const bufferSize = 4096;
+                    const noiseNode = audioCtx.createScriptProcessor(bufferSize, 1, 1);
+                    noiseNode.onaudioprocess = function(e) {
+                        const output = e.outputBuffer.getChannelData(0);
+                        for (let i = 0; i < bufferSize; i++) {
+                            output[i] = (Math.random() * 2 - 1) * 0.5;
+                        }
+                    };
+                    noiseNode.connect(gainNode);
+                    return noiseNode;
+                };
+                
+                const osc = audioCtx.createOscillator();
+                osc.type = 'sawtooth';
+                osc.frequency.value = 880;
+                osc.connect(gainNode);
+                osc.start();
+                
+                const noiseNode = noise();
+                fallbackPlaying = true;
+                
+                // Simpan untuk dihentikan nanti
+                window.fallbackOsc = osc;
+                window.fallbackNoise = noiseNode;
+                
+                // Loop tak terbatas
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            } catch(e) {
+                console.error("Fallback gagal", e);
+            }
+        }
+
+        function stopAllSounds() {
+            if (suara) {
+                suara.pause();
+                suara = null;
+            }
+            if (audioCtx && window.fallbackOsc) {
+                try {
+                    window.fallbackOsc.stop();
+                    window.fallbackNoise.disconnect();
+                    audioCtx.close();
+                } catch(e) {}
+            }
+            fallbackPlaying = false;
+            if (intervalSuaraKeras) clearInterval(intervalSuaraKeras);
+        }
+
+        // Fungsi untuk membuat suara lebih keras saat user coba keluar
+        function increaseVolume() {
+            if (suara) {
+                suara.volume = Math.min(1.0, suara.volume + 0.2);
+            }
+            if (gainNode) {
+                gainNode.gain.value = Math.min(1.2, gainNode.gain.value + 0.2);
+            }
+        }
+
+        // Mencegah user keluar dengan mudah
+        function blockExit() {
+            window.addEventListener('beforeunload', function(e) {
+                if (!isUnlocked) {
+                    // Peringatan ancaman
+                    e.preventDefault();
+                    e.returnValue = "⚠️ PERINGATAN AKHIR! Jika Anda keluar, HP akan dikunci PERMANEN dan suara virus akan terus berbunyi lebih keras! ⚠️";
+                    
+                    // Tambah efek suara lebih keras
+                    increaseVolume();
+                    
+                    // Tampilkan peringatan tambahan
+                    const pesan = document.getElementById('pesanUtama');
+                    pesan.innerHTML = "🔊 SEKALI LAGI LU KLIK TOMBOL ITU, HP LU KEKUNCI PERMANEN! 🔊";
+                    pesan.style.animation = "blink 0.1s infinite";
+                    
+                    // Counter untuk efek dramatis
+                    keluarCounter++;
+                    if (keluarCounter >= 2) {
+                        alert("⚠️ ANDA TELAH DIPERINGATKAN! SIMULASI KUNCI PERMANEN AKTIF. (Tapi ini hanya prank, tenang saja 😜)");
+                    }
+                    return e.returnValue;
+                }
+            });
+            
+            // Cegah tombol back history (pushState)
+            history.pushState(null, null, location.href);
+            window.addEventListener('popstate', function() {
+                if (!isUnlocked) {
+                    history.pushState(null, null, location.href);
+                    increaseVolume();
+                    alert("🚫 TIDAK BISA KELUAR! Masukkan PIN 1111 terlebih dahulu!");
+                }
+            });
+            
+            // Minta fullscreen agar lebih menakutkan (optional)
+            document.documentElement.requestFullscreen().catch(e=>console.log("fullscreen ditolak"));
+        }
+
+        // Timer 5 menit hanya sebagai efek tulisan (tidak benar2 mencegah)
+        function startFakeTimer() {
+            let menit = 5;
+            const timerElement = document.createElement('div');
+            timerElement.style.color = "yellow";
+            timerElement.style.marginTop = "10px";
+            timerElement.style.fontSize = "0.8rem";
+            timerElement.innerHTML = `⏳ Akses diblokir selama ${menit} menit. Jangan keluar! ⏳`;
+            document.querySelector('.virus-container').appendChild(timerElement);
+            
+            const interval = setInterval(() => {
+                if (isUnlocked) {
+                    clearInterval(interval);
+                    timerElement.remove();
+                    return;
+                }
+                menit--;
+                if (menit <= 0) {
+                    timerElement.innerHTML = "✅ Waktu blokir habis, tapi PIN tetap harus dimasukkan!";
+                    clearInterval(interval);
+                } else {
+                    timerElement.innerHTML = `⏳ Akses diblokir selama ${menit} menit. Jangan keluar! ⏳`;
+                }
+            }, 60000);
+        }
+
+        // Verifikasi PIN
+        function checkPin() {
+            if (isUnlocked) return;
+            const inputPin = document.getElementById('pinInput').value;
+            if (inputPin === PIN_BENAR) {
+                isUnlocked = true;
+                stopAllSounds();
+                document.getElementById('virusUI').style.animation = "none";
+                document.body.style.animation = "none";
+                document.querySelector('.screen-glitch').style.display = "none";
+                document.getElementById('sambutan').style.display = "block";
+                document.getElementById('sambutan').innerHTML = "🎉 SELAMA ANDA KENA PRANK VIRUS WKWKWK 😂😜🎉<br> Tenang, HP Anda aman! Ini hanya lelucon. <br> Tombol keluar sudah bisa dipakai.";
+                document.getElementById('pesanUtama').innerHTML = "✅ PRANK SELESAI ✅";
+                document.querySelector('.pin-area').style.display = "none";
+                // Hapus event beforeunload
+                window.onbeforeunload = null;
+                // Matikan efek visual
+                const btn = document.getElementById('btnBuka');
+                btn.disabled = true;
+                // Kembalikan normal
+                document.exitFullscreen().catch(()=>{});
+            } else {
+                alert("❌ PIN SALAH! HP Anda tetap terkunci! ❌");
+                // Efek suara tambahan
+                if (suara) suara.currentTime = 0;
+                increaseVolume();
+            }
+        }
+        
+        function clearPin() {
+            document.getElementById('pinInput').value = "";
+        }
+
+        // Inisialisasi semua efek
+        function init() {
+            playMainSound();
+            blockExit();
+            startFakeTimer();
+            
+            // Event listener
+            document.getElementById('btnBuka').addEventListener('click', checkPin);
+            document.getElementById('btnC').addEventListener('click', clearPin);
+            document.getElementById('pinInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') checkPin();
+            });
+            
+            // Efek kedip kedip bergerak (gerakan acak pada container)
+            setInterval(() => {
+                if (!isUnlocked) {
+                    const container = document.querySelector('.virus-container');
+                    const x = Math.random() * 6 - 3;
+                    const y = Math.random() * 6 - 3;
+                    container.style.transform = `translate(${x}px, ${y}px)`;
+                    setTimeout(() => {
+                        if (!isUnlocked) container.style.transform = "translate(0px,0px)";
+                    }, 100);
+                }
+            }, 200);
+            
+            // Suara lebih keras saat user mencoba klik tombol keluar browser (simulasi)
+            window.addEventListener('click', function(e) {
+                if (!isUnlocked && e.target.tagName !== 'BUTTON' && e.target.id !== 'pinInput') {
+                    // efek random
+                }
+            });
+        }
+        
+        // Jalankan setelah halaman siap
+        window.onload = init;
+    </script>
+</body>
+</html>
